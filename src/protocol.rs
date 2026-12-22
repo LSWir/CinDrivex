@@ -102,7 +102,9 @@ pub fn handle_open(app_dir: &Path, url: &str) {
             let _ = Command::new("explorer").raw_arg(format!("/select,\"{}\"", t)).spawn();
         } else if action == "play" {
             // системное окно «Открыть с помощью…» — Windows спросит, каким плеером открыть
-            let _ = Command::new("rundll32.exe").arg("shell32.dll,OpenAs_RunDLL").arg(&t).spawn();
+            // путь — БЕЗ кавычек: OpenAs_RunDLL берёт остаток командной строки целиком и кавычки не снимает,
+            // поэтому для имён с пробелами окно раньше не появлялось
+            let _ = Command::new("rundll32.exe").raw_arg(format!("shell32.dll,OpenAs_RunDLL {}", t)).spawn();
         } else {
             let _ = Command::new("explorer").arg(&t).spawn();
         }
