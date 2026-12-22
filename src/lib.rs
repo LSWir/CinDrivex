@@ -1,4 +1,4 @@
-//! Blockbuster — ядро: сканирование библиотеки, поиск данных в интернете, генерация index.html.
+//! CinDrivex — ядро: сканирование библиотеки, поиск данных в интернете, генерация index.html.
 
 macro_rules! lazy_rx {
     ($name:ident, $pat:expr) => {

@@ -1,16 +1,16 @@
 [package]
-name = "blockbuster"
-version = "0.8.95"
+name = "cindrivex"
+version = "0.9.0"
 edition = "2021"
-description = "Blockbuster"
+description = "CinDrivex"
 build = "build.rs"
 
 [lib]
-name = "blockbuster"
+name = "cindrivex"
 path = "src/lib.rs"
 
 [[bin]]
-name = "Blockbuster"
+name = "CinDrivex"
 path = "src/main.rs"
 
 [dependencies]

@@ -14,7 +14,6 @@ use std::time::Duration;
 const POSTER_MAX_W: u32 = 400;
 const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
-const POPCORN_BUILTIN: &str = include_str!("../assets/Popcorn.json");
 const TEMPLATE: &str = include_str!("../assets/template.html");
 const BUILTIN_SVG: [(&str, &str); 17] = [
     ("dts", include_str!("../assets/svg/dts.svg")),
@@ -253,23 +252,6 @@ impl Ctx {
         logos
     }
 
-    /// Popcorn.json (Lottie): рядом с программой или встроенный; → компактный JSON для вставки в HTML.
-    pub fn load_popcorn(&self) -> String {
-        for base in [self.app_dir.clone(), self.app_dir.join("logos")] {
-            let mut names = list_dir(&base);
-            names.sort();
-            for name in names {
-                let l = name.to_lowercase();
-                if l == "popcorn.json" || l == "logo.json" || l == "header.json" {
-                    if let Some(s) = popcorn_from(&std::fs::read_to_string(base.join(&name)).unwrap_or_default()) {
-                        return s;
-                    }
-                }
-            }
-        }
-        popcorn_from(POPCORN_BUILTIN).unwrap_or_else(|| "null".to_string())
-    }
-
     // ───────────── права на запись, скрытая папка ─────────────
     /// Проверяет доступ на запись к <диск>\.catalog_cache и к корню диска; при отказе пробует выдать права или уходит в запасную папку.
     pub fn prepare_output(&mut self, root: &Path) {
@@ -307,7 +289,7 @@ impl Ctx {
         if tag.is_empty() {
             tag = "root".to_string();
         }
-        let alt = base.join("Blockbuster").join("cache").join(&tag);
+        let alt = base.join("CinDrivex").join("cache").join(&tag);
         self.cache_dir = alt.join(".catalog_cache");
         self.cache_in_root = false;
         self.say(&format!(
@@ -316,11 +298,11 @@ impl Ctx {
             root.join(".catalog_cache").display()
         ));
         if !can_write(&self.cache_dir) {
-            self.cache_dir = std::env::temp_dir().join("Blockbuster").join(&tag).join(".catalog_cache");
+            self.cache_dir = std::env::temp_dir().join("CinDrivex").join(&tag).join(".catalog_cache");
             let _ = std::fs::create_dir_all(&self.cache_dir);
         }
         if !can_write(root) {
-            self.out_dir = base.join("Blockbuster").join("out").join(&tag);
+            self.out_dir = base.join("CinDrivex").join("out").join(&tag);
             let _ = std::fs::create_dir_all(&self.out_dir);
             self.say(&format!(
                 "  ! корень {} закрыт для записи — index.html и log.txt будут сохранены в {}",
@@ -447,16 +429,7 @@ impl Ctx {
             .replace("__BAT_INFO__", &js(Value::Object(bat)))
             .replace("__LIB__", &js(Value::Object(lib)))
             .replace("__LOGOS__", &serde_json::to_string(&Value::Object(logos.clone())).unwrap_or_else(|_| "{}".to_string()))
-            .replace("__POPCORN__", &self.load_popcorn())
             .replace("__MOVIES_DATA__", &payload)
     }
 }
 
-fn popcorn_from(txt: &str) -> Option<String> {
-    let v: Value = serde_json::from_str(txt.trim_start_matches('\u{feff}')).ok()?;
-    let ok = v.get("layers").map(crate::jv::truthy).unwrap_or(false);
-    if !ok {
-        return None;
-    }
-    serde_json::to_string(&v).ok().map(|s| s.replace("</", "<\\/"))
-}

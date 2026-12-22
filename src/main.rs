@@ -1,12 +1,12 @@
 // Без консольного окна в релизной сборке под Windows
 #![cfg_attr(all(not(debug_assertions), windows), windows_subsystem = "windows")]
 
-use blockbuster::config::{load_prefs, save_last_target, save_prefs, save_ui_settings, ui_settings};
-use blockbuster::i18n::{tr, tr_arg};
-use blockbuster::logtr::translate;
-use blockbuster::protocol::{handle_open, register_protocol, remember_library};
-use blockbuster::run::{normalize_target, run_scan};
-use blockbuster::util::{classify_line, open_path, open_url};
+use cindrivex::config::{load_prefs, save_last_target, save_prefs, save_ui_settings, ui_settings};
+use cindrivex::i18n::{tr, tr_arg};
+use cindrivex::logtr::translate;
+use cindrivex::protocol::{handle_open, register_protocol, remember_library};
+use cindrivex::run::{normalize_target, run_scan};
+use cindrivex::util::{classify_line, open_path, open_url};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
 use std::io::Write;
@@ -52,7 +52,7 @@ fn open_log_file(dir: &Path, target: &str, lang: i32) -> LogFile {
     let _ = f.write_all(&[0xEF, 0xBB, 0xBF]); // UTF-8 с BOM: Блокнот Windows покажет кириллицу
     let _ = write!(
         f,
-        "Blockbuster v{} — {} — {}\r\n{}\r\n\r\n",
+        "CinDrivex v{} — {} — {}\r\n{}\r\n\r\n",
         env!("CARGO_PKG_VERSION"),
         chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
         lang_name(lang),

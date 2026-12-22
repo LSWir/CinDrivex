@@ -222,45 +222,6 @@ component Seg inherits Rectangle {
     }
 }
 
-// Анимация Popcorn (кадры отрисованы из Popcorn.json)
-component Popcorn inherits Rectangle {
-    width: 44px;
-    height: 44px;
-    property <float> frame: Math.mod(Math.floor(animation-tick() / 33ms), 32);
-    if root.frame == 0 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f00.png"); }
-    if root.frame == 1 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f01.png"); }
-    if root.frame == 2 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f02.png"); }
-    if root.frame == 3 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f03.png"); }
-    if root.frame == 4 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f04.png"); }
-    if root.frame == 5 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f05.png"); }
-    if root.frame == 6 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f06.png"); }
-    if root.frame == 7 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f07.png"); }
-    if root.frame == 8 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f08.png"); }
-    if root.frame == 9 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f09.png"); }
-    if root.frame == 10 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f10.png"); }
-    if root.frame == 11 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f11.png"); }
-    if root.frame == 12 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f12.png"); }
-    if root.frame == 13 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f13.png"); }
-    if root.frame == 14 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f14.png"); }
-    if root.frame == 15 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f15.png"); }
-    if root.frame == 16 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f16.png"); }
-    if root.frame == 17 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f17.png"); }
-    if root.frame == 18 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f18.png"); }
-    if root.frame == 19 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f19.png"); }
-    if root.frame == 20 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f20.png"); }
-    if root.frame == 21 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f21.png"); }
-    if root.frame == 22 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f22.png"); }
-    if root.frame == 23 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f23.png"); }
-    if root.frame == 24 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f24.png"); }
-    if root.frame == 25 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f25.png"); }
-    if root.frame == 26 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f26.png"); }
-    if root.frame == 27 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f27.png"); }
-    if root.frame == 28 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f28.png"); }
-    if root.frame == 29 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f29.png"); }
-    if root.frame == 30 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f30.png"); }
-    if root.frame == 31 : Image { width: parent.width; height: parent.height; image-fit: contain; source: @image-url("../assets/popcorn/f31.png"); }
-}
-
 // Ссылка
 component Link inherits Rectangle {
     in property <string> text;
@@ -288,8 +249,8 @@ component Link inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "Blockbuster";
-    icon: @image-url("../assets/Blockbuster.png");
+    title: "CinDrivex";
+    icon: @image-url("../assets/CinDrivex.png");
     preferred-width: 900px;
     preferred-height: 820px;
     min-width: 720px;
@@ -314,7 +275,7 @@ export component MainWindow inherits Window {
     in-out property <bool> about-open: false;
     in-out property <int> lang: 0;
     in-out property <string> selected-drive;
-    in property <string> app-version: "0.8.95";
+    in property <string> app-version: "0.9.0";
     in property <[string]> drives;
     in property <[LogLine]> log-lines;
 
@@ -590,9 +551,9 @@ export component MainWindow inherits Window {
 
                 HorizontalLayout {
                     spacing: 10px;
-                    Popcorn { }
+                    Image { source: @image-url("../assets/CinDrivex.png"); width: 40px; height: 40px; image-fit: contain; }
                     Text {
-                        text: "Blockbuster  v" + root.app-version;
+                        text: "CinDrivex  v" + root.app-version;
                         color: Pal.text;
                         font-size: 20px;
                         font-weight: 700;
@@ -606,7 +567,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 Text {
-                    text: Tr.previous + ": v0.8.94";
+                    text: "(ex-Blockbuster)  ·  " + Tr.previous + ": v0.8.95";
                     color: Pal.muted;
                     font-size: 11px;
                 }

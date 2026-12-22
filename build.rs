@@ -7,11 +7,11 @@ fn main() {
     #[cfg(windows)]
     {
         let mut res = winres::WindowsResource::new();
-        res.set_icon("assets/Blockbuster.ico");
-        res.set("ProductName", "Blockbuster");
-        res.set("FileDescription", "Blockbuster");
-        res.set("InternalName", "Blockbuster");
-        res.set("OriginalFilename", "Blockbuster.exe");
+        res.set_icon("assets/CinDrivex.ico");
+        res.set("ProductName", "CinDrivex");
+        res.set("FileDescription", "CinDrivex");
+        res.set("InternalName", "CinDrivex");
+        res.set("OriginalFilename", "CinDrivex.exe");
         if let Err(e) = res.compile() {
             println!("cargo:warning=иконка не встроена: {}", e);
         }

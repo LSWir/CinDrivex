@@ -83,7 +83,7 @@ impl Ctx {
     pub fn new(app_dir: &Path, cancel: Arc<AtomicBool>, log: Box<dyn Fn(&str) + Send>) -> Ctx {
         let agent = ureq::AgentBuilder::new()
             .timeout(std::time::Duration::from_secs(20))
-            .user_agent("Blockbuster/1.0")
+            .user_agent("CinDrivex/1.0")
             .build();
         let cfg = Config::new();
         let keywords = Keywords::new(&cfg.category_keywords);
@@ -134,7 +134,7 @@ impl Ctx {
         if std::fs::create_dir_all(&d).is_ok() {
             return d;
         }
-        let t = std::env::temp_dir().join("Blockbuster").join(name);
+        let t = std::env::temp_dir().join("CinDrivex").join(name);
         let _ = std::fs::create_dir_all(&t);
         t
     }
