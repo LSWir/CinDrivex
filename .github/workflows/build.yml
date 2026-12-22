@@ -11,8 +11,8 @@ jobs:
       - run: cargo build --release
       - run: |
           mkdir dist
-          copy target\release\Blockbuster.exe dist\
+          copy target\release\CinDrivex.exe dist\
       - uses: actions/upload-artifact@v5
         with:
-          name: Blockbuster_portable
+          name: CinDrivex_portable
           path: dist
