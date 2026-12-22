@@ -172,6 +172,9 @@
   .cb.bx .tr { font-family: bbPlay, sans-serif; font-weight: 700; font-size: 9px; letter-spacing: .1em; }
   .cb.bx img { display: block; height: 14px; width: auto; }
   .cb.bx img.opl { height: 11px; }
+  .cb.bx img.dlg { height: 14px; }
+  .cb.bx img.thr { height: 14px; }
+  .cb.bx .avn { font-family: bbAvenir, sans-serif; text-transform: uppercase; font-size: 10.5px; letter-spacing: .1em; position: relative; top: 1px; }
   .cb.bx img.vbl { height: 17px; margin: -2px 0; }
   .cb.bx img.thl { display: none; }
   :root[data-theme="light"] .cb.bx img.thl { display: block; }
@@ -583,8 +586,8 @@ const svgI = (k, h) => { const [vb, p] = SVG_P[k], w = vb.split(' ')[2], hh = vb
   return `<svg viewBox="${vb}" height="${h}" width="${(h * w / hh).toFixed(1)}" aria-hidden="true">${p}</svg>`; };
 // Значки аудиокодеков рисуются шрифтами и SVG (свои PNG для них не используются); для остальных — PNG из logos или текст
 function audioBadge(key, label) {
-  const dol = l2 => `${svgI('dolby', 12)}<span class="dolby">DOLBY</span>${l2}`;
-  const nun = s => `<span class="nun">${s}</span>`, tr = s => `<span class="tr">${s}</span>`;
+  const dol = l2 => (img('dolby', 'inv dlg') || '<span class="dolby">DOLBY</span>') + l2;
+  const nun = s => `<span class="avn">${s}</span>`;
   const ars = s => `<span class="ars">${s}</span>`;
   const img = (k, cls) => logoUrl(k) ? `<img src="${logoUrl(k)}" alt="${k}"${cls ? ` class="${cls}"` : ''}>` : '';
   const dts = (hd, sub) => (img(hd ? 'dtshd' : 'dts') || 'DTS') + (sub ? ars(sub) : '');
@@ -593,8 +596,8 @@ function audioBadge(key, label) {
     eac3: dol(nun('DIGITAL PLUS')),
     eac3_atmos: dol(nun('DIGITAL PLUS ATMOS')),
     atmos: dol(nun('ATMOS')),
-    truehd: dol(tr('TRUEHD')),
-    truehd_atmos: dol(tr('TRUEHD') + nun('ATMOS')),
+    truehd: img('truehd', 'inv thr') || dol(nun('TRUEHD')),
+    truehd_atmos: (img('truehd', 'inv thr') || dol(nun('TRUEHD'))) + nun('ATMOS'),
     dts: dts(false),
     dtsx: (img('dtsx', 'thl') + img('dtsx_w', 'thd')) || 'DTS:X',
     mp3: img('mp3', 'inv'),

@@ -16,7 +16,7 @@ const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const POPCORN_BUILTIN: &str = include_str!("../assets/Popcorn.json");
 const TEMPLATE: &str = include_str!("../assets/template.html");
-const BUILTIN_SVG: [(&str, &str); 15] = [
+const BUILTIN_SVG: [(&str, &str); 17] = [
     ("dts", include_str!("../assets/svg/dts.svg")),
     ("dtshd", include_str!("../assets/svg/dtshd.svg")),
     ("dtsx", include_str!("../assets/svg/dtsx.svg")),
@@ -31,9 +31,11 @@ const BUILTIN_SVG: [(&str, &str); 15] = [
     ("hdr10", include_str!("../assets/svg/hdr10.svg")),
     ("opus", include_str!("../assets/svg/opus.svg")),
     ("vorbis", include_str!("../assets/svg/vorbis.svg")),
+    ("dolby", include_str!("../assets/svg/dolby.svg")),
+    ("truehd", include_str!("../assets/svg/truehd.svg")),
     ("dv", include_str!("../assets/svg/dv.svg")),
 ];
-const FONTS: [(&str, &[u8]); 9] = [
+const FONTS: [(&str, &[u8]); 10] = [
     ("bbGolos", include_bytes!("../assets/fonts/golos.woff")),
     ("bbSofia", include_bytes!("../assets/fonts/sofia.woff")),
     ("bbSofiaI", include_bytes!("../assets/fonts/sofiai.woff")),
@@ -43,6 +45,7 @@ const FONTS: [(&str, &[u8]); 9] = [
     ("bbNunito", include_bytes!("../assets/fonts/nunito.woff")),
     ("bbArsenal", include_bytes!("../assets/fonts/arsenal.woff")),
     ("bbMichroma", include_bytes!("../assets/fonts/michroma.woff")),
+    ("bbAvenir", include_bytes!("../assets/fonts/avenir.woff")),
 ];
 
 /// @font-face для значков аудиокодеков (шрифты встраиваются в HTML).
