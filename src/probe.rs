@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const PROBE_VERSION: i64 = 7; // при смене версии кэш ffprobe пересоздаётся
+pub const PROBE_VERSION: i64 = 8; // при смене версии кэш ffprobe пересоздаётся
 
 fn lang_name(code: &str) -> String {
     let c = code.trim().to_lowercase();
@@ -259,6 +259,10 @@ fn disp_flag(s: &Value, k: &str) -> bool {
     }
 }
 
+fn so_v(v: &Value, k: &str) -> String {
+    v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string()
+}
+
 fn audio_track(s: &Value, tags: &Obj) -> Value {
     let (key, label) = audio_codec(&gs(s, "codec_name"), &gs(s, "profile"), &so(tags, "title"));
     // битрейт — из тех же данных ffprobe: bit_rate или тег BPS (его пишет mkvmerge)
@@ -459,8 +463,9 @@ impl Ctx {
             }
         };
         match parse_probe(&data) {
-            Some(r) => {
+            Some(mut r) => {
                 self.stats.probe_ok += 1;
+                self.mark_surround_ex(path, &mut r);
                 r
             }
             None => {
@@ -469,6 +474,68 @@ impl Ctx {
                 let first: String = first.chars().take(200).collect();
                 self.last_probe_err = if first.is_empty() { "ffprobe вернул пустой ответ".to_string() } else { first };
                 Obj::new()
+            }
+        }
+    }
+
+    /// Флаг Dolby Digital Surround EX ffprobe не показывает. Источник: MediaInfo CLI (если задан) или декодер ffmpeg.
+    /// Проверяются только дорожки AC-3 5.1.
+    fn mark_surround_ex(&mut self, path: &Path, r: &mut Obj) {
+        let n = match r.get("audio_tracks") {
+            Some(Value::Array(a)) => a.len(),
+            _ => return,
+        };
+        let cand: Vec<usize> = (0..n)
+            .filter(|&i| match r.get("audio_tracks").and_then(|a| a.get(i)) {
+                Some(tr) => so_v(tr, "key") == "ac3" && so_v(tr, "ch") == "5.1",
+                None => false,
+            })
+            .collect();
+        if cand.is_empty() {
+            return;
+        }
+        let mut ex: Vec<usize> = Vec::new();
+        if let Some(mi) = self.mediainfo.clone() {
+            // MediaInfo читает только заголовки — быстро; в JSON у AC-3 дорожки Format_Settings_Mode = "Dolby Surround EX"
+            let mut cmd = Command::new(&mi);
+            cmd.arg("--Output=JSON").arg(path);
+            if let Some((out, _)) = run_capture(cmd, 60) {
+                if let Ok(v) = serde_json::from_slice::<Value>(&out) {
+                    let mut ai = 0usize;
+                    if let Some(Value::Array(tracks)) = v.get("media").and_then(|m| m.get("track")) {
+                        for t in tracks {
+                            if so_v(t, "@type") == "Audio" {
+                                if so_v(t, "Format_Settings_Mode").to_lowercase().contains("surround ex") {
+                                    ex.push(ai);
+                                }
+                                ai += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        } else if let Some(ffmpeg) = self.ffmpeg.clone() {
+            // запасной путь: декодер ffmpeg сообщает «matrix encoding: Dolby EX» (один кадр)
+            for &i in &cand {
+                let mut cmd = Command::new(&ffmpeg);
+                cmd.args(["-nostdin", "-hide_banner", "-v", "info", "-i"]).arg(path);
+                cmd.arg("-map").arg(format!("0:a:{}", i));
+                cmd.args(["-af", "ashowinfo", "-frames:a", "1", "-f", "null", "-"]);
+                if let Some((_, err)) = run_capture(cmd, 30) {
+                    if String::from_utf8_lossy(&err).contains("matrix encoding: Dolby EX") {
+                        ex.push(i);
+                    }
+                }
+            }
+        }
+        for i in cand {
+            if ex.contains(&i) {
+                if let Some(Value::Array(a)) = r.get_mut("audio_tracks") {
+                    if let Some(Value::Object(tr)) = a.get_mut(i) {
+                        tr.insert("key".to_string(), Value::from("ac3_ex"));
+                        tr.insert("codec".to_string(), Value::from("AC-3 EX"));
+                    }
+                }
             }
         }
     }

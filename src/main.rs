@@ -98,6 +98,7 @@ fn apply_lang(ui: &MainWindow, lang: i32) {
     g.set_tmdb_key(tr(lang, "tmdb-key").into());
     g.set_omdb_keys(tr(lang, "omdb-keys").into());
     g.set_ffprobe_folder(tr(lang, "ffprobe-folder").into());
+    g.set_mediainfo_folder(tr(lang, "mediainfo-folder").into());
     g.set_skip_folders(tr(lang, "skip-folders").into());
     g.set_show_keys(tr(lang, "show-keys").into());
     g.set_save(tr(lang, "save").into());
@@ -157,6 +158,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_tmdb_key(st.tmdb_key.into());
     ui.set_omdb_key(st.omdb_key.into());
     ui.set_ffprobe_path(st.ffprobe_path.into());
+    ui.set_mediainfo_path(st.mediainfo_path.into());
     ui.set_ignore_folders(st.ignore_folders.into());
     ui.set_target_path(st.last_target.into());
     ui.set_keys_open(!st.configured);
@@ -219,14 +221,27 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+    {
+        let w = ui.as_weak();
+        let lang_b = lang.clone();
+        ui.on_browse_mediainfo(move || {
+            let lang = &lang_b;
+            if let Some(p) = rfd::FileDialog::new().set_title(tr(lang.get(), "dlg-mediainfo")).pick_folder() {
+                if let Some(ui) = w.upgrade() {
+                    ui.set_mediainfo_path(p.to_string_lossy().replace('\\', "/").into());
+                }
+            }
+        });
+    }
+
     // ── сохранение настроек ──
     {
         let w = ui.as_weak();
         let d = dir.clone();
         let lang = lang.clone();
-        ui.on_save_settings(move |tmdb, omdb, ffp, ign| {
+        ui.on_save_settings(move |tmdb, omdb, ffp, mi, ign| {
             if let Some(ui) = w.upgrade() {
-                match save_ui_settings(&d, &tmdb, &omdb, &ffp, &ign) {
+                match save_ui_settings(&d, &tmdb, &omdb, &ffp, &mi, &ign) {
                     Ok(_) => ui.set_status(tr(lang.get(), "st-saved").into()),
                     Err(e) => ui.set_status(tr_arg(lang.get(), "st-save-fail", &e.to_string()).into()),
                 }
@@ -265,6 +280,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 &ui.get_tmdb_key(),
                 &ui.get_omdb_key(),
                 &ui.get_ffprobe_path(),
+                &ui.get_mediainfo_path(),
                 &ui.get_ignore_folders(),
             );
             save_last_target(&d, &t);

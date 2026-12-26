@@ -86,6 +86,9 @@ pub fn run_scan(
     }
 
     ctx.say(&format!("Сканирование: {}", root.display()));
+    if let Some(m) = &ctx.mediainfo {
+        ctx.say(&format!("  MediaInfo: {} (флаг Dolby Surround EX)", m.display()));
+    }
     if ctx.ffprobe.is_some() {
         ctx.probe_cache = load_raw(&probe_file);
         if ctx.ffmpeg.is_none() {

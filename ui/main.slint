@@ -15,6 +15,7 @@ export global Tr {
     in property <string> tmdb-key;
     in property <string> omdb-keys;
     in property <string> ffprobe-folder;
+    in property <string> mediainfo-folder;
     in property <string> skip-folders;
     in property <string> show-keys;
     in property <string> save;
@@ -262,6 +263,7 @@ export component MainWindow inherits Window {
     in-out property <string> tmdb-key;
     in-out property <string> omdb-key;
     in-out property <string> ffprobe-path;
+    in-out property <string> mediainfo-path;
     in-out property <string> ignore-folders;
     in-out property <string> status;
     in-out property <bool> keys-open: true;
@@ -275,15 +277,16 @@ export component MainWindow inherits Window {
     in-out property <bool> about-open: false;
     in-out property <int> lang: 0;
     in-out property <string> selected-drive;
-    in property <string> app-version: "0.9.1";
+    in property <string> app-version: "0.9.3";
     in property <[string]> drives;
     in property <[LogLine]> log-lines;
 
     callback start-scan(string, bool, bool);
     callback stop-scan();
-    callback save-settings(string, string, string, string);
+    callback save-settings(string, string, string, string, string);
     callback browse-target();
     callback browse-ffprobe();
+    callback browse-mediainfo();
     callback open-result(int);
     callback open-url(string);
     callback set-language(int);
@@ -410,6 +413,14 @@ export component MainWindow inherits Window {
                     Btn { text: Tr.browse; clicked => { root.browse-ffprobe(); } }
                 }
                 Row {
+                    Text { text: Tr.mediainfo-folder; color: Pal.muted; font-size: 12px; vertical-alignment: center; width: 250px; wrap: word-wrap; }
+                    f-mi := Field {
+                        text <=> root.mediainfo-path;
+                    }
+                    Btn { text: Tr.paste; clicked => { f-mi.paste-replace(); } }
+                    Btn { text: Tr.browse; clicked => { root.browse-mediainfo(); } }
+                }
+                Row {
                     Text { text: Tr.skip-folders; color: Pal.muted; font-size: 12px; vertical-alignment: center; width: 250px; wrap: word-wrap; }
                     f-ign := Field {
                         text <=> root.ignore-folders;
@@ -427,7 +438,7 @@ export component MainWindow inherits Window {
                 Btn {
                     text: Tr.save;
                     clicked => {
-                        root.save-settings(root.tmdb-key, root.omdb-key, root.ffprobe-path, root.ignore-folders);
+                        root.save-settings(root.tmdb-key, root.omdb-key, root.ffprobe-path, root.mediainfo-path, root.ignore-folders);
                     }
                 }
             }
@@ -571,7 +582,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 Text {
-                    text: "(ex-Blockbuster)  ·  " + Tr.previous + ": v0.9.0";
+                    text: "(ex-Blockbuster)  ·  " + Tr.previous + ": v0.9.2";
                     color: Pal.muted;
                     font-size: 11px;
                 }

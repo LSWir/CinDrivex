@@ -145,6 +145,29 @@ impl Ctx {
             self.say(&format!("  ! ffmpeg не найден по пути: {}", mp));
         }
         self.ffmpeg = found;
+
+        // MediaInfo CLI (необязательно): путь из настроек → рядом с программой → PATH; используется для флага Dolby Surround EX
+        let mi = if !env("MEDIAINFO_PATH").is_empty() { env("MEDIAINFO_PATH") } else { gs("mediainfo_path") };
+        let mi = mi.trim_matches('"').trim().to_string();
+        self.cfg.mediainfo_path = mi.clone();
+        let names = ["MediaInfo.exe", "mediainfo.exe", "mediainfo"];
+        let mut mfound = find_exe(&mi, &names);
+        if !mi.is_empty() && mfound.is_none() {
+            self.say(&format!("  ! MediaInfo не найден по пути: {}", mi));
+        }
+        if mfound.is_none() {
+            let bases = [self.app_dir.clone(), self.app_dir.join("MediaInfo"), self.app_dir.join("bin")];
+            for b in bases.iter() {
+                if let Some(c) = find_exe(&b.to_string_lossy(), &names) {
+                    mfound = Some(c);
+                    break;
+                }
+            }
+        }
+        if mfound.is_none() {
+            mfound = which(&names);
+        }
+        self.mediainfo = mfound;
     }
 }
 
@@ -153,6 +176,7 @@ pub struct UiSettings {
     pub tmdb_key: String,
     pub omdb_key: String,
     pub ffprobe_path: String,
+    pub mediainfo_path: String,
     pub ignore_folders: String,
     pub last_target: String,
     pub configured: bool,
@@ -180,13 +204,14 @@ pub fn ui_settings(app_dir: &Path) -> UiSettings {
         tmdb_key: st("tmdb_key"),
         omdb_key: omdb,
         ffprobe_path: st("ffprobe_path"),
+        mediainfo_path: st("mediainfo_path"),
         ignore_folders: ign,
         last_target: st("last_target"),
         configured: !st("tmdb_key").is_empty() || !omdb_nonempty.is_empty(),
     }
 }
 
-pub fn save_ui_settings(app_dir: &Path, tmdb: &str, omdb: &str, ffprobe: &str, ignore: &str) -> std::io::Result<()> {
+pub fn save_ui_settings(app_dir: &Path, tmdb: &str, omdb: &str, ffprobe: &str, mediainfo: &str, ignore: &str) -> std::io::Result<()> {
     let p = config_path(app_dir);
     let mut c = load_raw(&p);
     let keys = keys_from(&[Value::String(omdb.to_string())]);
@@ -201,6 +226,7 @@ pub fn save_ui_settings(app_dir: &Path, tmdb: &str, omdb: &str, ffprobe: &str, i
     c.insert("omdb_key".to_string(), omdb_val);
     c.remove("omdb_keys");
     put(&mut c, "ffprobe_path", ffprobe.trim().trim_matches('"').replace('\\', "/"));
+    put(&mut c, "mediainfo_path", mediainfo.trim().trim_matches('"').replace('\\', "/"));
     let ig: Vec<String> =
         ignore.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
     if !ig.is_empty() {

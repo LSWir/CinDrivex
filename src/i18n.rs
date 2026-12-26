@@ -11,6 +11,7 @@ pub const T: &[(&str, [&str; 3])] = &[
     ("tmdb-key", ["TMDB ключ", "TMDB key", "Ключ TMDB"]),
     ("omdb-keys", ["OMDb ключ(и), через запятую", "OMDb key(s), comma-separated", "Ключ(і) OMDb, через кому"]),
     ("ffprobe-folder", ["Папка ffprobe (пусто = рядом с программой / PATH)", "ffprobe folder (empty = next to the program / PATH)", "Тека ffprobe (порожньо = поруч із програмою / PATH)"]),
+    ("mediainfo-folder", ["Папка MediaInfo CLI (необязательно, для флага Surround EX)", "MediaInfo CLI folder (optional, for the Surround EX flag)", "Тека MediaInfo CLI (необов'язково, для прапора Surround EX)"]),
     ("skip-folders", ["Пропускать папки (пусто = X, XX, XXX)", "Skip folders (empty = X, XX, XXX)", "Пропускати теки (порожньо = X, XX, XXX)"]),
     ("show-keys", ["показать ключи", "show keys", "показати ключі"]),
     ("save", ["Сохранить", "Save", "Зберегти"]),
@@ -46,6 +47,7 @@ pub const T: &[(&str, [&str; 3])] = &[
     ("log-start", ["Сканирую {} ...", "Scanning {} ...", "Сканую {} ..."]),
     ("log-panic", ["[ОШИБКА] внутренняя ошибка программы (panic). Сообщите, на каком этапе это случилось.", "[ERROR] internal program error (panic). Please report at which step it happened.", "[ПОМИЛКА] внутрішня помилка програми (panic). Повідомте, на якому етапі це сталося."]),
     ("dlg-target", ["Выберите диск или папку с фильмами", "Choose a drive or a folder with movies", "Виберіть диск або теку з фільмами"]),
+    ("dlg-mediainfo", ["Папка с MediaInfo (CLI)", "Folder with MediaInfo (CLI)", "Тека з MediaInfo (CLI)"]),
     ("dlg-ffprobe", ["Папка с ffprobe", "Folder with ffprobe", "Тека з ffprobe"]),
 ];
 
