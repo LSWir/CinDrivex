@@ -100,8 +100,12 @@ pub fn audio_codec(codec: &str, profile: &str, title: &str) -> (String, String) 
                 r("dtshd_ma", "DTS-HD MA")
             } else if p.contains("dts-hd") {
                 r("dtshd_hra", "DTS-HD HRA")
-            } else if p.contains("es") {
-                r("dts", "DTS-ES")
+            } else if (p.contains("dts-es") || p.contains("dts es")) && p.contains("96") {
+                r("dts_es96", "DTS-ES 96/24")
+            } else if p.contains("dts-es") || p.contains("dts es") {
+                r("dts_es", "DTS-ES")
+            } else if p.contains("96/24") {
+                r("dts_96", "DTS 96/24")
             } else {
                 r("dts", "DTS")
             }
@@ -478,63 +482,82 @@ impl Ctx {
         }
     }
 
-    /// Флаг Dolby Digital Surround EX ffprobe не показывает. Источник: MediaInfo CLI (если задан) или декодер ffmpeg.
-    /// Проверяются только дорожки AC-3 5.1.
+    /// Что ffprobe не показывает: флаг Dolby Digital Surround EX (AC-3 5.1) и комбинацию DTS-ES + 96/24.
+    /// Источник: MediaInfo CLI (если найден), для Surround EX — запасной путь через декодер ffmpeg.
     fn mark_surround_ex(&mut self, path: &Path, r: &mut Obj) {
         let n = match r.get("audio_tracks") {
             Some(Value::Array(a)) => a.len(),
             _ => return,
         };
-        let cand: Vec<usize> = (0..n)
-            .filter(|&i| match r.get("audio_tracks").and_then(|a| a.get(i)) {
-                Some(tr) => so_v(tr, "key") == "ac3" && so_v(tr, "ch") == "5.1",
-                None => false,
-            })
-            .collect();
-        if cand.is_empty() {
+        let key_of = |r: &Obj, i: usize| -> (String, String) {
+            match r.get("audio_tracks").and_then(|a| a.get(i)) {
+                Some(tr) => (so_v(tr, "key"), so_v(tr, "ch")),
+                None => (String::new(), String::new()),
+            }
+        };
+        let ac3: Vec<usize> = (0..n).filter(|&i| key_of(r, i) == ("ac3".to_string(), "5.1".to_string())).collect();
+        let dts: Vec<usize> = (0..n).filter(|&i| matches!(key_of(r, i).0.as_str(), "dts" | "dts_es" | "dts_96" | "dts_es96")).collect();
+        if ac3.is_empty() && dts.is_empty() {
             return;
         }
-        let mut ex: Vec<usize> = Vec::new();
+        let mut new_key: Vec<(usize, &'static str, &'static str)> = Vec::new();
         if let Some(mi) = self.mediainfo.clone() {
-            // MediaInfo читает только заголовки — быстро; в JSON у AC-3 дорожки Format_Settings_Mode = "Dolby Surround EX"
+            // MediaInfo читает только заголовки — быстро
             let mut cmd = Command::new(&mi);
             cmd.arg("--Output=JSON").arg(path);
             if let Some((out, _)) = run_capture(cmd, 60) {
                 if let Ok(v) = serde_json::from_slice::<Value>(&out) {
                     let mut ai = 0usize;
                     if let Some(Value::Array(tracks)) = v.get("media").and_then(|m| m.get("track")) {
-                        for t in tracks {
-                            if so_v(t, "@type") == "Audio" {
-                                if so_v(t, "Format_Settings_Mode").to_lowercase().contains("surround ex") {
-                                    ex.push(ai);
-                                }
-                                ai += 1;
+                        for tk in tracks {
+                            if so_v(tk, "@type") != "Audio" {
+                                continue;
                             }
+                            let mode = so_v(tk, "Format_Settings_Mode").to_lowercase();
+                            let comm = so_v(tk, "Format_Commercial_IfAny").to_lowercase();
+                            let feat = so_v(tk, "Format_AdditionalFeatures").to_lowercase();
+                            if ac3.contains(&ai) && mode.contains("surround ex") {
+                                new_key.push((ai, "ac3_ex", "AC-3 EX"));
+                            }
+                            if dts.contains(&ai) {
+                                let has96 = feat.contains("x96") || comm.contains("96/24");
+                                let es = comm.contains("-es")
+                                    || comm.contains(" es")
+                                    || feat.split_whitespace().any(|w| w == "es")
+                                    || feat.contains("xch")
+                                    || feat.contains("xxch");
+                                if es && has96 {
+                                    new_key.push((ai, "dts_es96", "DTS-ES 96/24"));
+                                } else if es {
+                                    new_key.push((ai, "dts_es", "DTS-ES"));
+                                } else if has96 {
+                                    new_key.push((ai, "dts_96", "DTS 96/24"));
+                                }
+                            }
+                            ai += 1;
                         }
                     }
                 }
             }
         } else if let Some(ffmpeg) = self.ffmpeg.clone() {
-            // запасной путь: декодер ffmpeg сообщает «matrix encoding: Dolby EX» (один кадр)
-            for &i in &cand {
+            // запасной путь для Surround EX: декодер ffmpeg сообщает «matrix encoding: Dolby EX» (один кадр)
+            for &i in &ac3 {
                 let mut cmd = Command::new(&ffmpeg);
                 cmd.args(["-nostdin", "-hide_banner", "-v", "info", "-i"]).arg(path);
                 cmd.arg("-map").arg(format!("0:a:{}", i));
                 cmd.args(["-af", "ashowinfo", "-frames:a", "1", "-f", "null", "-"]);
                 if let Some((_, err)) = run_capture(cmd, 30) {
                     if String::from_utf8_lossy(&err).contains("matrix encoding: Dolby EX") {
-                        ex.push(i);
+                        new_key.push((i, "ac3_ex", "AC-3 EX"));
                     }
                 }
             }
         }
-        for i in cand {
-            if ex.contains(&i) {
-                if let Some(Value::Array(a)) = r.get_mut("audio_tracks") {
-                    if let Some(Value::Object(tr)) = a.get_mut(i) {
-                        tr.insert("key".to_string(), Value::from("ac3_ex"));
-                        tr.insert("codec".to_string(), Value::from("AC-3 EX"));
-                    }
+        for (i, k, label) in new_key {
+            if let Some(Value::Array(a)) = r.get_mut("audio_tracks") {
+                if let Some(Value::Object(tr)) = a.get_mut(i) {
+                    tr.insert("key".to_string(), Value::from(k));
+                    tr.insert("codec".to_string(), Value::from(label));
                 }
             }
         }

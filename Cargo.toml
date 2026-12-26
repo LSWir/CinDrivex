@@ -1,6 +1,6 @@
 [package]
 name = "cindrivex"
-version = "0.9.3"
+version = "0.9.6"
 edition = "2021"
 description = "CinDrivex"
 build = "build.rs"

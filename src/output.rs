@@ -15,7 +15,7 @@ const POSTER_MAX_W: u32 = 400;
 const POSTER_QUALITY: u8 = 80;
 const RATINGS_URL: &str = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const TEMPLATE: &str = include_str!("../assets/template.html");
-const BUILTIN_SVG: [(&str, &str); 17] = [
+const BUILTIN_SVG: [(&str, &str); 20] = [
     ("dts", include_str!("../assets/svg/dts.svg")),
     ("dtshd", include_str!("../assets/svg/dtshd.svg")),
     ("dtsx", include_str!("../assets/svg/dtsx.svg")),
@@ -32,6 +32,9 @@ const BUILTIN_SVG: [(&str, &str); 17] = [
     ("vorbis", include_str!("../assets/svg/vorbis.svg")),
     ("dolby", include_str!("../assets/svg/dolby.svg")),
     ("truehd", include_str!("../assets/svg/truehd.svg")),
+    ("dts_es", include_str!("../assets/svg/dts_es.svg")),
+    ("dts_96", include_str!("../assets/svg/dts_96.svg")),
+    ("dts_es96", include_str!("../assets/svg/dts_es96.svg")),
     ("dv", include_str!("../assets/svg/dv.svg")),
 ];
 const FONTS: [(&str, &[u8]); 10] = [
